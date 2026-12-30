@@ -91,8 +91,9 @@ The API docs are at [localhost:8001/docs](http://localhost:8001/docs). The defau
 Open a second terminal at the repository root:
 
 ```sh
-npm ci
-npm run dev --workspace=frontend
+cd frontend
+npm ci --workspaces=false
+npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173). Vite proxies `/api` requests to the local API on port 8001.
