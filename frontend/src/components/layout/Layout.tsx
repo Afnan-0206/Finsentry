@@ -39,21 +39,21 @@ export const Layout: React.FC = () => {
       case '/transactions':
         return 'Transaction Ledger';
       case '/subscriptions':
-        return 'Subscription Leakage & Creep';
+        return 'Recurring charges';
       case '/anomalies':
-        return 'ML Anomaly Detection';
+        return 'Unusual spending';
       case '/duplicates':
-        return 'Duplicate Debit Auditor';
+        return 'Possible duplicate charges';
       case '/forecasting':
-        return 'Cash-Flow Forecasting';
+        return 'Cash-flow estimates';
       case '/recommendations':
         return 'Financial Actions & Insights';
       case '/insights':
         return 'Financial Insights & Forecasting';
       case '/investigator':
-        return 'AI Investigator Copilot';
+        return 'Ask your ledger';
       case '/alerts':
-        return 'Risk Alert Center';
+        return 'Review alerts';
       case '/settings':
         return 'Workspace Settings';
       default:
@@ -62,7 +62,7 @@ export const Layout: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#050505] text-white font-sans">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#11150f] text-white font-sans">
       {/* Desktop Persistent Sidebar */}
       <Sidebar
         unreadAlertsCount={unreadCount}
@@ -85,7 +85,7 @@ export const Layout: React.FC = () => {
       )}
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0 bg-[#050505]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0 bg-[#11150f]">
         <TopNavbar
           title={getPageTitle(location.pathname)}
           unreadAlertsCount={unreadCount}
@@ -93,8 +93,15 @@ export const Layout: React.FC = () => {
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#050505]">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#11150f]">
           <div className="max-w-7xl mx-auto space-y-6">
+            {location.pathname === '/' && (
+              <section className="rounded-xl border border-[#d5dcad]/20 bg-[#20271a] p-4 sm:p-5" aria-label="How to use FinSentry">
+                <h2 className="text-base font-semibold text-[#e4eabf]">Understand your spending, one review at a time</h2>
+                <p className="mt-2 text-sm leading-relaxed text-white/80">Review transactions, check recurring charges and investigate unusual entries before acting on any estimate or alert.</p>
+                <p className="mt-2 text-xs leading-relaxed text-white/65">Academic prototype. Use synthetic data on shared demonstrations; alerts are not fraud findings or financial advice.</p>
+              </section>
+            )}
             <Outlet />
           </div>
         </main>
