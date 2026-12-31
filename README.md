@@ -6,6 +6,23 @@ FinSentry is a personal finance dashboard that helps you review transactions, re
 
 > FinSentry is an academic prototype using demonstration data. Alerts and forecasts are prompts for review, not proof of fraud or financial advice. Do not enter real financial records into the public demo.
 
+## Start here: review a sample ledger
+
+1. Open the demo using its synthetic transactions, or run a private local instance.
+2. Use **Transactions** to filter the ledger or import an authorized sample CSV. Check the imported amounts, dates and categories against your source before trusting the totals.
+3. Open **Subscriptions**, **Duplicates** and **Anomalies** to review candidates; these are clues to inspect, not automatic fraud decisions.
+4. Use **Forecasting** to explore a possible cash-flow trend, then try the **AI Investigator** for supported questions about calculated ledger facts.
+
+| View | What it helps you understand |
+| --- | --- |
+| Overview | Income, expenses, balance and activity at a glance |
+| Transactions | Review, categorize and export records |
+| Subscriptions / Duplicates | Recurring charges and possible repeated charges |
+| Anomalies / Forecasting | Statistical outliers and history-based estimates |
+| AI Investigator | Ledger-backed questions using the selected provider or rule-based fallback |
+
+There is no bank connection, identity verification or shared-account security guarantee. Keep real financial records out of the hosted demo, and confirm predictions against the original ledger.
+
 ## What it does
 
 - Imports, categorizes, filters and exports transaction records.
@@ -74,8 +91,9 @@ The API docs are at [localhost:8001/docs](http://localhost:8001/docs). The defau
 Open a second terminal at the repository root:
 
 ```sh
-npm ci
-npm run dev --workspace=frontend
+cd frontend
+npm ci --workspaces=false
+npm run dev
 ```
 
 Open [localhost:5173](http://localhost:5173). Vite proxies `/api` requests to the local API on port 8001.

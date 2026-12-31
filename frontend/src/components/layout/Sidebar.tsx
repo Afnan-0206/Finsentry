@@ -36,34 +36,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ],
     },
     {
-      title: 'FINANCIAL INTELLIGENCE',
+      title: 'REVIEW YOUR LEDGER',
       items: [
         { name: 'Transactions', path: '/transactions', icon: Receipt },
         { name: 'Subscriptions', path: '/subscriptions', icon: Repeat },
         {
-          name: 'Anomalies',
+          name: 'Unusual spending',
           path: '/anomalies',
           icon: ShieldAlert,
           badge: unreadAlertsCount > 0 ? `${unreadAlertsCount}` : undefined,
           badgeColor: 'rose',
         },
-        { name: 'Duplicates', path: '/duplicates', icon: Copy },
+        { name: 'Possible duplicates', path: '/duplicates', icon: Copy },
       ],
     },
     {
-      title: 'INSIGHTS & AI',
+      title: 'EXPLORE & PLAN',
       items: [
-        { name: 'Forecasting', path: '/forecasting', icon: TrendingUp },
+        { name: 'Cash-flow forecast', path: '/forecasting', icon: TrendingUp },
         { name: 'Recommendations', path: '/recommendations', icon: Lightbulb },
         {
-          name: 'AI Investigator',
+          name: 'Ask your ledger',
           path: '/investigator',
           icon: Bot,
-          badge: 'AI Copilot',
+          badge: 'AI',
           badgeColor: 'lime',
         },
         {
-          name: 'Risk Alerts',
+          name: 'Review alerts',
           path: '/alerts',
           icon: Bell,
           badge: unreadAlertsCount > 0 ? `${unreadAlertsCount}` : undefined,
@@ -82,14 +82,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       className={cn(
-        'w-64 bg-[#0A0A0C] text-white flex flex-col h-screen border-r border-white/[0.08] shrink-0 select-none transition-all duration-300 z-30',
+        'w-64 bg-[#181c16] text-white flex flex-col h-screen border-r border-white/[0.08] shrink-0 select-none transition-all duration-300 z-30',
         className
       )}
     >
       {/* Brand Header */}
       <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#E8FF1F] flex items-center justify-center text-black font-extrabold shadow-bento">
+          <div className="w-9 h-9 rounded-xl bg-[#d5dcad] flex items-center justify-center text-black font-extrabold">
             <ShieldCheck className="w-5 h-5 text-black stroke-[2.5]" />
           </div>
           <div>
@@ -99,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 AI
               </span>
             </div>
-            <p className="text-[10px] text-white/40 font-mono tracking-wider uppercase">
+            <p className="text-[10px] text-white/65 font-mono tracking-wider uppercase">
               Financial Intelligence
             </p>
           </div>
@@ -108,6 +108,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {onCloseMobile && (
           <button
             onClick={onCloseMobile}
+            aria-label="Close navigation"
             className="md:hidden p-1.5 rounded-lg text-white/50 hover:text-white hover:bg-white/10"
           >
             <X className="w-5 h-5" />
@@ -116,10 +117,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Navigation Sections */}
-      <nav className="flex-1 p-3 space-y-5 overflow-y-auto">
+      <nav className="flex-1 p-3 space-y-5 overflow-y-auto" aria-label="Ledger navigation">
         {navSections.map((section, sIdx) => (
           <div key={sIdx} className="space-y-1">
-            <div className="px-3 py-1 text-[10px] font-bold tracking-widest text-white/30 uppercase font-mono">
+            <div className="px-3 py-1 text-[10px] font-bold tracking-wider text-white/60 uppercase font-mono">
               {section.title}
             </div>
             {section.items.map((item) => {
@@ -131,15 +132,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={onCloseMobile}
                   className={({ isActive }) =>
                     cn(
-                      'group flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200',
+                      'group flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d5dcad]',
                       isActive
-                        ? 'bg-gradient-to-r from-[#E8FF1F]/15 to-transparent text-[#E8FF1F] border border-[#E8FF1F]/30 shadow-sm'
-                        : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-[#d5dcad]/15 text-[#e4eabf] border border-[#d5dcad]/30'
+                        : 'text-white/80 hover:text-white hover:bg-white/[0.04]'
                     )
                   }
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
+                    <Icon className="w-4 h-4 shrink-0" />
                     <span>{item.name}</span>
                   </div>
 
@@ -165,17 +166,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* User / Workspace Footer */}
-      <div className="p-4 border-t border-white/[0.06] bg-[#070709] flex items-center justify-between">
+      <div className="p-4 border-t border-white/[0.06] bg-[#181c16] flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#E8FF1F] to-[#58B58C] flex items-center justify-center text-black font-extrabold text-xs">
+          <div className="w-8 h-8 rounded-full bg-[#d5dcad] flex items-center justify-center text-black font-extrabold text-xs">
             FS
           </div>
           <div className="overflow-hidden">
-            <p className="text-xs font-bold text-white truncate">FinSentry Primary</p>
-            <p className="text-[10px] text-white/40 font-mono">INR Ledger • 337 txns</p>
+            <p className="text-xs font-bold text-white truncate">Demo workspace</p>
+            <p className="text-[10px] text-white/40 font-mono">INR ledger • review only</p>
           </div>
         </div>
-        <div className="w-2 h-2 rounded-full bg-[#58B58C] animate-pulse" title="Ledger Synchronized" />
+        <span className="text-[10px] text-white/65">Prototype</span>
       </div>
     </aside>
   );
