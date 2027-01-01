@@ -64,7 +64,8 @@ def test_csv_export_and_import(db_session):
         "2026-03-15,BookMyShow,Cinema Tickets IMAX,950.00,expense,Entertainment,Credit Card,BMS9911\n"
         "2026-03-16,Blinkit,Milk and Eggs,210.00,expense,Groceries,UPI,BLK9922\n"
     )
-    res = TransactionService.import_csv(db_session, sample_csv, "test_import.csv")
+    preview = TransactionService.preview_csv(db_session, sample_csv, "test_import.csv", "explicit_type", "iso")
+    res = TransactionService.import_csv(db_session, sample_csv, "test_import.csv", "explicit_type", "iso", preview["review_token"])
     assert res["imported_count"] == 2
     assert res["rejected_count"] == 0
 

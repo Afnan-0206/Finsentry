@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.database import engine, Base, SessionLocal
 import app.models.models  # Ensure all models are registered
-from app.models.models import Transaction
+from app.models.models import Transaction, CSVImportIdentity
 
 # Import routers
 from app.api.routes import (
@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         count = db.query(Transaction).count()
-        if count == 0:
+        if count == 0 and db.query(CSVImportIdentity).count() == 0:
             print("[FinSentry AI] Fresh cloud environment detected (0 transactions). Populating initial ledger...")
             from app.services.demo_data_service import DemoDataService
             DemoDataService.reset_and_seed_demo_data(db)

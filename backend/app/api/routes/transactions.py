@@ -1,5 +1,5 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, Form, Response
 from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,8 @@ from app.schemas.schemas import (
     TransactionCreate, TransactionUpdate, TransactionResponse, CSVImportResponse
 )
 from app.services.transaction_service import TransactionService
+from app.services.csv_import_service import MAX_BYTES
+import csv
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
@@ -45,22 +47,40 @@ def list_transactions(
 def create_transaction(data: TransactionCreate, db: Session = Depends(get_db)):
     return TransactionService.create(db, data)
 
-@router.post("/import", response_model=CSVImportResponse)
-async def import_transactions_csv(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    if not file.filename.endswith(".csv"):
-        raise HTTPException(status_code=400, detail="Only CSV files are supported.")
-    
-    content = await file.read()
+async def csv_content(file: UploadFile):
+    if not file.filename or not file.filename.lower().endswith(".csv") or len(file.filename) > 255:
+        raise HTTPException(status_code=400, detail="Choose a CSV file.")
+    data = await file.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="CSV exceeds the 1 MiB limit.")
     try:
-        decoded_content = content.decode("utf-8")
+        return data.decode("utf-8-sig")
     except UnicodeDecodeError:
-        try:
-            decoded_content = content.decode("latin-1")
-        except Exception:
-            raise HTTPException(status_code=400, detail="Unable to decode CSV file format.")
+        raise HTTPException(status_code=400, detail="CSV must be UTF-8 encoded.") from None
 
-    result = TransactionService.import_csv(db, decoded_content, file.filename)
-    return result
+
+@router.post("/import/preview")
+async def preview_transactions_csv(file: UploadFile = File(...), mode: str = Form(...),
+                                   date_format: str = Form(...), db: Session = Depends(get_db)):
+    text = await csv_content(file)
+    try:
+        return TransactionService.preview_csv(db, text, file.filename, mode, date_format)
+    except (ValueError, csv.Error) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+
+
+@router.post("/import", response_model=CSVImportResponse)
+async def import_transactions_csv(file: UploadFile = File(...), mode: str = Form(...),
+                                  date_format: str = Form(...), review_token: str = Form(...),
+                                  confirmed: bool = Form(...), db: Session = Depends(get_db)):
+    if not confirmed:
+        raise HTTPException(status_code=400, detail="Review the preview and confirm before importing.")
+    text = await csv_content(file)
+    try:
+        return TransactionService.import_csv(db, text, file.filename, mode, date_format, review_token)
+    except (ValueError, csv.Error) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from None
+
 
 @router.get("/export", response_class=PlainTextResponse)
 def export_transactions_csv(

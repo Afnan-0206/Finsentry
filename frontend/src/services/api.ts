@@ -18,6 +18,7 @@ import type {
   ChatProviderStatus,
   CategorizeResponse,
   CSVImportResponse,
+  CSVImportPreview,
 } from '../types';
 
 export const getApiBaseUrl = (): string => {
@@ -76,13 +77,21 @@ export const api = {
   deleteTransaction: async (id: number): Promise<void> => {
     await apiClient.delete(`/transactions/${id}`);
   },
-  importTransactionsCSV: async (file: File): Promise<CSVImportResponse> => {
-    const formData = new FormData();
-    formData.append('file', file);
-    const res = await apiClient.post<CSVImportResponse>('/transactions/import', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return res.data;
+  previewTransactionsCSV: async (file: File, mode: string, dateFormat: string): Promise<CSVImportPreview> => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('mode', mode);
+    form.append('date_format', dateFormat);
+    return (await apiClient.post<CSVImportPreview>('/transactions/import/preview', form, {headers: {'Content-Type': 'multipart/form-data'}})).data;
+  },
+  importTransactionsCSV: async (file: File, mode: string, dateFormat: string, token: string): Promise<CSVImportResponse> => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('mode', mode);
+    form.append('date_format', dateFormat);
+    form.append('review_token', token);
+    form.append('confirmed', 'true');
+    return (await apiClient.post<CSVImportResponse>('/transactions/import', form, {headers: {'Content-Type': 'multipart/form-data'}})).data;
   },
   exportTransactionsCSV: async (params?: Record<string, any>): Promise<Blob> => {
     const res = await apiClient.get('/transactions/export', {
