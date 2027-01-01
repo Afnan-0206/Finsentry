@@ -123,3 +123,10 @@ class AnomalyLog(Base):
 
     transaction = relationship("Transaction", back_populates="anomaly_logs")
 
+
+
+class CSVImportIdentity(Base):
+    """Stable import identity, retained when a user removes the ledger entry."""
+    __tablename__ = "csv_import_identities"
+    identity = Column(String(64), primary_key=True)
+    fingerprint = Column(String(64), nullable=False)

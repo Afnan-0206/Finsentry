@@ -142,3 +142,32 @@ docs/                    Architecture, provider, benchmark and demo notes
 ```
 
 For a guided walkthrough, see [the demo script](docs/DEMO_SCRIPT.md). For architecture details, see [the technical overview](docs/TECHNICAL_ARCHITECTURE.md).
+
+### Import statements without guessing
+
+In Transactions, choose **Import CSV**, then explicitly select the bank's
+amount convention (positive amount + type, either signed-amount convention, or
+separate debit and credit columns) and exact date format. Preview checks the
+whole statement without writing transactions. Invalid rows show their reason,
+and duplicates are listed separately. Confirm to import only ready rows.
+Download the in-app sample to try the flow using invented transactions.
+
+CSV limits: UTF-8 (optional BOM), 1 MiB, 1,000 data rows, plain decimal amounts
+with up to two places, and explicit valid dates. No currency symbols, grouping
+commas, non-finite or zero amounts. Debit/credit requires exactly one positive
+column. The app refuses conflicting repeated references instead of guessing.
+References are treated as unique within this single-user ledger; if your bank
+reuses references across accounts, resolve those conflicts before importing.
+Without a reference, identical payments within one statement are preserved by
+row position; reimporting the same statement and conventions is idempotent.
+Identical-looking payments in different statements without a reference cannot
+be reliably matched, so they are not automatically removed.
+
+The API uses `POST /api/transactions/import/preview` with multipart file, mode
+and date_format fields, followed by `POST /api/transactions/import` with the
+same data plus review_token and confirmed=true. The review token binds the
+statement to those conventions. Persisted identity records prevent duplicate
+writes across retries; a preview never writes. Existing references are checked
+against current ledger entries. Import identity remains even after an imported
+transaction is manually removed so an accidental reimport cannot recreate it;
+an explicit demo reset clears that history.

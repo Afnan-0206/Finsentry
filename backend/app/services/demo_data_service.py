@@ -4,7 +4,7 @@ from typing import Dict, Any
 from sqlalchemy.orm import Session
 
 from app.models.models import (
-    Transaction, Subscription, Alert, Recommendation, Budget, AnomalyLog, ChatMessage, ImportBatch
+    Transaction, Subscription, Alert, Recommendation, Budget, AnomalyLog, ChatMessage, ImportBatch, CSVImportIdentity
 )
 from app.core.database import Base, engine
 from app.services.subscription_service import SubscriptionService
@@ -31,6 +31,7 @@ class DemoDataService:
         db.query(Transaction).delete()
         db.query(Budget).delete()
         db.query(ImportBatch).delete()
+        db.query(CSVImportIdentity).delete()
         db.commit()
 
         # Seed initial budgets

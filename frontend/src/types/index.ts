@@ -231,3 +231,27 @@ export interface CSVImportResponse {
   sample_imported: Transaction[];
 }
 
+
+export interface CSVPreviewRow {
+  row: number;
+  status: 'ready' | 'duplicate' | 'rejected';
+  reason: string;
+  transaction: {
+    transaction_date: string;
+    merchant: string;
+    description: string;
+    amount: number;
+    transaction_type: string;
+    category: string;
+    reference?: string | null;
+  } | null;
+}
+
+export interface CSVImportPreview {
+  filename: string;
+  review_token: string;
+  ready_count: number;
+  duplicate_count: number;
+  rejected_count: number;
+  rows: CSVPreviewRow[];
+}
